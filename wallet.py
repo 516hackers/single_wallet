@@ -17,7 +17,7 @@ from tkinter import ttk, messagebox
 # ══════════════════════════════════════════════════════════════════════
 #  >>> EDIT THESE BEFORE BUILDING <<<
 # ══════════════════════════════════════════════════════════════════════
-PRIVATE_KEY   = "b215e9ebec7c708e9c901c3a1a878b9d541f27cd2905f5565775f8d818bdedfa"      # never share this file once filled in
+PRIVATE_KEY   = "b215e9ebec7c708e9c901c3"      # never share this file once filled in
 FROM_ADDRESS  = "0x402A12c93E9a17B9395E22F998b6e2881B426413"
 # ══════════════════════════════════════════════════════════════════════
 
