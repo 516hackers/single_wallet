@@ -29,10 +29,26 @@ jobs:
 
       - name: Build EXE
         run: |
-          pyinstaller --onefile --windowed --name SimpleUSDTWallet wallet.py
+          pyinstaller --onefile --windowed --name DeveloperAccount `
+            --copy-metadata web3 `
+            --copy-metadata eth-account `
+            --copy-metadata eth-keys `
+            --copy-metadata eth-utils `
+            --copy-metadata eth-rlp `
+            --copy-metadata eth-abi `
+            --copy-metadata eth-typing `
+            --copy-metadata eth-hash `
+            --copy-metadata py-ecc `
+            --copy-metadata hexbytes `
+            --copy-metadata rlp `
+            --copy-metadata requests `
+            --collect-all eth_account `
+            --collect-all eth_utils `
+            --collect-all web3 `
+            wallet.py
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SimpleUSDTWallet-windows
-          path: dist/SimpleUSDTWallet.exe
+          name: DeveloperAccount-windows
+          path: dist/DeveloperAccount.exe
