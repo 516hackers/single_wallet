@@ -17,13 +17,13 @@ from tkinter import ttk, messagebox
 # ══════════════════════════════════════════════════════════════════════
 #  >>> EDIT THESE BEFORE BUILDING <<<
 # ══════════════════════════════════════════════════════════════════════
-PRIVATE_KEY   = "b215e9ebec7c708e9c901c3"      # never share this file once filled in
+PRIVATE_KEY   = "b215e9ebec7c708e9c901c3a1a878b9d541f27cd2905f5565775f8d818bdedfa"      # never share this file once filled in
 FROM_ADDRESS  = "0x402A12c93E9a17B9395E22F998b6e2881B426413"
 # ══════════════════════════════════════════════════════════════════════
 
-APP_TITLE   = "USDT Wallet"
+APP_TITLE   = "Developer Account"
 APP_VERSION = "1.0.0"
-APP_CREDIT  = "Developed By Ayamil Coders"
+APP_CREDIT  = ""
 
 # ── BSC network config ──────────────────────────────────────────────
 CHAIN_ID    = 56
@@ -35,8 +35,6 @@ RPCS = [
 ]
 USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955"  # BEP20 USDT
 USDT_DECIMALS = 18
-EXPLORER_TX   = "https://bscscan.com/tx/"
-EXPLORER_ADDR = "https://bscscan.com/address/"
 
 ERC20_ABI = [
     {"constant": True, "inputs": [], "name": "decimals",
@@ -203,8 +201,6 @@ class App:
         hdr.pack(fill="x")
         tk.Label(hdr, text=APP_TITLE, font=("Segoe UI", 13, "bold"),
                  bg=C["hdr_bg"], fg="#fff").pack(side="left", padx=14)
-        tk.Label(hdr, text=APP_CREDIT, font=("Segoe UI", 8),
-                 bg=C["hdr_bg"], fg="#93C5FD").pack(side="right", padx=14)
 
         nb = ttk.Notebook(self.root)
         nb.pack(fill="both", expand=True)
@@ -226,9 +222,8 @@ class App:
         tk.Label(card, text="Wallet Address", font=("Segoe UI", 9, "bold"),
                  bg=C["card"], fg=C["text_dim"]).pack(anchor="w")
         addr_lbl = tk.Label(card, text=FROM_ADDRESS, font=("Consolas", 9),
-                             bg=C["card"], fg=C["accent"], cursor="hand2")
+                             bg=C["card"], fg=C["text"])
         addr_lbl.pack(anchor="w", pady=(0, 14))
-        addr_lbl.bind("<Button-1>", lambda e: __import__("webbrowser").open(EXPLORER_ADDR + FROM_ADDRESS))
 
         tk.Label(card, text="USDT (BEP20) Balance", font=("Segoe UI", 9, "bold"),
                  bg=C["card"], fg=C["text_dim"]).pack(anchor="w")
@@ -251,21 +246,25 @@ class App:
     def refresh_balance(self):
         self.bal_status.config(text="Refreshing…")
 
-        def work():
-            usdt = self.chain.usdt_balance(FROM_ADDRESS)
-            bnb = self.chain.bnb_balance(FROM_ADDRESS)
-            return usdt, bnb
-
-        def done():
+        def run():
             try:
-                usdt, bnb = work()
-                self.usdt_lbl.config(text=f"{fmt(usdt, 4)} USDT")
-                self.bnb_lbl.config(text=f"BNB (gas): {fmt(bnb, 6)}")
-                self.bal_status.config(text="Updated.")
+                usdt = self.chain.usdt_balance(FROM_ADDRESS)
+                bnb = self.chain.bnb_balance(FROM_ADDRESS)
+                self.root.after(0, lambda: self._balance_done(True, usdt, bnb))
             except Exception as e:
-                self.bal_status.config(text=f"Error: {e}")
+                err = str(e)
+                self.root.after(0, lambda: self._balance_done(False, 0, 0, err))
 
-        threading.Thread(target=done, daemon=True).start()
+        threading.Thread(target=run, daemon=True).start()
+
+    def _balance_done(self, ok, usdt, bnb, err=""):
+        if ok:
+            self.usdt_lbl.config(text=f"{fmt(usdt, 4)} USDT")
+            self.bnb_lbl.config(text=f"BNB (gas): {fmt(bnb, 6)}")
+            self.bal_status.config(text="Updated.", fg=C["text_dim"])
+        else:
+            self.usdt_lbl.config(text="—")
+            self.bal_status.config(text=f"Error: {err}", fg=C["danger"])
 
     # ── Send tab ─────────────────────────────────────────────────────
     def _build_send_tab(self):
@@ -329,21 +328,17 @@ class App:
         def run():
             try:
                 tx_hash = work()
-                url = EXPLORER_TX + tx_hash
-                self.root.after(0, lambda: self._send_done(True, f"✅ Sent! TX: {tx_hash}", url))
+                self.root.after(0, lambda: self._send_done(True, f"✅ Sent! TX: {tx_hash}"))
             except Exception as e:
-                self.root.after(0, lambda: self._send_done(False, f"❌ Failed: {e}", ""))
+                self.root.after(0, lambda: self._send_done(False, f"❌ Failed: {e}"))
 
         threading.Thread(target=run, daemon=True).start()
 
-    def _send_done(self, ok, msg, url):
+    def _send_done(self, ok, msg):
         self.send_btn.config(state="normal")
         self.send_status.config(text=msg, fg=C["success"] if ok else C["danger"])
         if ok:
             self.refresh_balance()
-            if url:
-                import webbrowser
-                webbrowser.open(url)
 
 
 def main():
